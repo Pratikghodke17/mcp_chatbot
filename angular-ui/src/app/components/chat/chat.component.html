@@ -1,0 +1,64 @@
+<div class="chat-container">
+  <div class="chat-header">
+    <div class="header-content">
+      <h1>📋 Chatbot</h1>
+      <div class="connection-status">
+        <span class="status-indicator" [class.connected]="isConnected" [class.disconnected]="!isConnected"></span>
+        <span class="status-text">{{ isConnected ? 'Connected' : 'Disconnected' }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-messages" #messagesContainer>
+    <div *ngFor="let message of messages" class="message" [ngClass]="{'user-message': message.sender === 'user', 'bot-message': message.sender === 'bot', 'error-message': message.error}">
+      <div class="message-avatar">
+        <span *ngIf="message.sender === 'user'">👤</span>
+        <span *ngIf="message.sender === 'bot'">🤖</span>
+      </div>
+      <div class="message-content">
+        <div class="message-text" [innerHTML]="formatMessage(message.text)"></div>
+        <div class="message-time">{{ message.timestamp | date:'short' }}</div>
+      </div>
+    </div>
+    
+    <div *ngIf="isLoading" class="message bot-message">
+      <div class="message-avatar">
+        <span>🤖</span>
+      </div>
+      <div class="message-content">
+        <div class="loading-indicator">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-input-container">
+    <div class="input-wrapper">
+      <textarea
+        #messageInput
+        [(ngModel)]="userMessage"
+        (keydown)="onKeyPress($event)"
+        placeholder="Type your message here... (Press Enter to send, Shift+Enter for new line)"
+        rows="1"
+        [disabled]="isLoading || !isConnected"
+        class="message-input"
+      ></textarea>
+      <button
+        (click)="sendMessage()"
+        [disabled]="!userMessage.trim() || isLoading || !isConnected"
+        class="send-button"
+        title="Send message (Enter)"
+      >
+        <span *ngIf="!isLoading">📤</span>
+        <span *ngIf="isLoading">⏳</span>
+      </button>
+    </div>
+    <div class="input-hint">
+      <small>Example queries: "list all chargeplan", "show mappingtables", "get chargelogic"</small>
+    </div>
+  </div>
+</div>
+
